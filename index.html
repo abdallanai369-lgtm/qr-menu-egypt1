@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR MENU EGYPT | Demo</title>
+<style>
+:root{--gold:#d6ad55;--ink:#111;--muted:#666;--paper:#f5f3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:#111;color:white;padding:26px 18px;text-align:center;border-bottom:4px solid var(--gold)}
+.brand{font-weight:900;letter-spacing:1px;font-size:clamp(25px,5vw,38px)}header p{margin:8px 0 0;color:#ddd}
+main{max-width:980px;margin:24px auto;padding:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:white;border:1px solid #e4dfd3;border-radius:18px;padding:20px;box-shadow:0 8px 24px #0000000a}
+h2{font-size:20px;margin:0 0 16px}label{display:block;font-weight:bold;margin:13px 0 7px}
+input[type=text],input[type=file]{width:100%;padding:12px;border:1px solid #d6d1c7;border-radius:10px;background:#fff;font:inherit}
+button{border:0;background:var(--gold);color:#171717;padding:12px 18px;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:14px}
+.hint{font-size:13px;line-height:1.8;color:var(--muted)}
+#preview{min-height:230px;border:2px dashed #ddd5c5;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px;color:#777;text-align:center}
+#preview img{max-width:100%;max-height:430px;object-fit:contain}
+#preview iframe{width:100%;height:430px;border:0}
+.qrwrap{text-align:center;margin-top:18px}
+#qr{width:210px;height:210px;object-fit:contain;background:white;padding:8px;border:1px solid #eee;border-radius:12px}
+.notice{background:#fff7e5;border-right:4px solid var(--gold);padding:12px;border-radius:8px;font-size:13px;line-height:1.8;margin-top:14px}
+footer{text-align:center;color:#777;font-size:12px;padding:25px}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">QR MENU EGYPT</div><p>منيو مطعمك في QR واحد</p></header>
+<main>
+<section class="card">
+<h2>إنشاء منيو تجريبي</h2>
+<label for="place">اسم المطعم أو الكافيه</label>
+<input id="place" type="text" placeholder="مثال: MOOD CAFÉ">
+<label for="file">ارفع المنيو (PDF أو صورة)</label>
+<input id="file" type="file" accept="application/pdf,image/*">
+<p class="hint">ارفع ملف PDF أو صورة منيو. ستظهر المعاينة هنا مباشرة.</p>
+<div id="preview">معاينة المنيو ستظهر هنا بعد رفع الملف</div>
+<label for="pageurl">رابط صفحة المنيو بعد نشر الموقع</label>
+<input id="pageurl" type="text" placeholder="ضع رابط GitHub Pages هنا">
+<button id="makeqr">إنشاء QR للرابط</button>
+<div class="qrwrap">
+<div id="qrbox" class="hint">سيظهر QR هنا بعد إدخال رابط صحيح</div>
+</div>
+<div class="notice"><b>تنبيه مهم:</b> هذه نسخة عرض أولية. رفع الملف هنا للمعاينة على جهازك فقط؛ لا يتم رفعه إلى الإنترنت أو حفظه على خادم. لكي يفتح المنيو عند أي عميل بعد مسح QR، نحتاج ربط تخزين سحابي ثم نشر الموقع.</div>
+</section>
+<section class="card">
+<h2>شكل صفحة العميل</h2>
+<div style="border-radius:14px;background:#111;color:white;padding:20px;text-align:center;border-bottom:4px solid var(--gold)">
+<div style="color:var(--gold);font-weight:bold;letter-spacing:1px">QR MENU EGYPT</div>
+<h2 id="menutitle" style="margin:12px 0 4px">اسم المطعم</h2>
+<div style="color:#ccc;font-size:13px">القائمة الإلكترونية</div>
+</div>
+<p class="hint">هذا نموذج معاينة للمنيو الذي سيراه العميل بعد فتح الرابط. يمكنك تغيير اسم المطعم ورفع ملفك من الجزء الأول.</p>
+<div class="notice">الخطوة التالية بعد تجربة الشكل: توصيل التخزين السحابي، بحيث يصبح لكل مطعم رابط عام دائم وQR يعمل من أي هاتف.</div>
+</section>
+</main>
+<footer>© QR MENU EGYPT — Demo prototype</footer>
+<script>
+const fileInput=document.getElementById('file'), preview=document.getElementById('preview');
+const place=document.getElementById('place'), title=document.getElementById('menutitle');
+place.addEventListener('input',()=>title.textContent=place.value.trim()||'اسم المطعم');
+fileInput.addEventListener('change',()=>{
+ const f=fileInput.files[0]; if(!f)return;
+ if(!f.type.startsWith('image/')&&f.type!=='application/pdf'){preview.textContent='من فضلك اختر PDF أو صورة.';return;}
+ const url=URL.createObjectURL(f); preview.innerHTML='';
+ if(f.type.startsWith('image/')){const img=document.createElement('img');img.src=url;img.alt='معاينة المنيو';preview.appendChild(img);}
+ else{const frame=document.createElement('iframe');frame.src=url;frame.title='معاينة ملف PDF';preview.appendChild(frame);}
+});
+document.getElementById('makeqr').addEventListener('click',()=>{
+ const raw=document.getElementById('pageurl').value.trim(), box=document.getElementById('qrbox');
+ try{
+  const u=new URL(raw);
+  if(!['http:','https:'].includes(u.protocol))throw new Error();
+  const img=document.createElement('img');img.id='qr';img.alt='QR للرابط';img.src='https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(u.href);
+  box.replaceChildren(img);
+  const a=document.createElement('a');a.href=img.src;a.download='qr-menu-egypt.png';a.textContent='فتح صورة QR وحفظها';a.style.display='block';a.style.marginTop='10px';a.style.color='#8a641b';box.appendChild(a);
+ }catch(e){box.textContent='اكتب رابطًا صحيحًا يبدأ بـ https:// بعد نشر الموقع.';}
+});
+</script>
+</body></html>
