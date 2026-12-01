@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111111">
+<title>المنيو</title>
+<style>
+:root{--gold:#d6ad55;--ink:#111;--muted:#666;--paper:#f5f3ee;--line:#e4dfd3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.7}
+header{background:var(--ink);color:#fff;padding:26px 16px 18px;text-align:center;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:clamp(24px,6vw,34px)}header p{margin:6px 0 0;color:#ccc;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 12px}
+.bar input{width:100%;max-width:760px;display:block;margin:0 auto 8px;padding:11px 14px;border:1px solid #d6d1c7;border-radius:12px;font:inherit;font-size:16px;background:#fff}
+.tabs{display:flex;gap:8px;overflow-x:auto;max-width:760px;margin:0 auto;padding-bottom:2px}
+.tabs a{white-space:nowrap;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:14px 14px 90px}
+section{margin-bottom:22px;scroll-margin-top:110px}h2{font-size:21px;margin:18px 0 8px;border-bottom:2px solid var(--gold);padding-bottom:4px}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.item b{font-size:17px}.item small{display:block;color:var(--muted);font-size:14px}.price{white-space:nowrap;font-weight:700;color:#8a641b}
+.empty,.err{text-align:center;color:var(--muted);padding:40px 10px}
+.wa{position:fixed;bottom:14px;inset-inline:14px;max-width:420px;margin:0 auto;display:block;text-align:center;background:#137a3a;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:13px;box-shadow:0 6px 20px #0003}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 10px 90px}
+@media print{.bar,.wa{display:none}body{background:#fff}.item{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1 id="title">المنيو</h1><p>القائمة الإلكترونية</p></header>
+<div class="bar" id="bar" hidden><input id="q" type="search" placeholder="ابحث في المنيو" aria-label="بحث"><nav class="tabs" id="tabs"></nav></div>
+<main id="main"><div class="empty">جاري تحميل المنيو...</div></main>
+<footer>تم إنشاء المنيو بواسطة QR Menu Egypt من TITAN Digital</footer>
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" hidden>اطلب أو اسأل على واتساب</a>
+<script src="menu-core.js"></script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},E=MenuCore.esc,M=null;
+var SAMPLE={n:"كافيه تجريبي",w:"",c:"ج.م",g:[{t:"مشروبات ساخنة",i:[["قهوة تركي","40","سادة أو مضبوط"],["شاي","25",""]]},{t:"حلويات",i:[["كنافة","70","بالقشطة"]]}]};
+function render(){
+ var q=$("#q").value.trim().toLowerCase();
+ var h="",tabs="",n=0;
+ M.g.forEach(function(c,ci){
+  var items=c.i.filter(function(i){return !q||(i[0]+" "+i[2]+" "+c.t).toLowerCase().indexOf(q)>-1});
+  if(!items.length)return;n+=items.length;
+  tabs+='<a href="#c'+ci+'">'+E(c.t)+'</a>';
+  h+='<section id="c'+ci+'"><h2>'+E(c.t)+'</h2>'+items.map(function(i){return '<div class="item"><div><b>'+E(i[0])+'</b>'+(i[2]?'<small>'+E(i[2])+'</small>':'')+'</div>'+(i[1]?'<span class="price">'+E(i[1])+' '+E(M.c)+'</span>':'')+'</div>'}).join("")+'</section>';
+ });
+ $("#main").innerHTML=n?h:'<div class="empty">مفيش نتائج.</div>';
+ $("#tabs").innerHTML=tabs;
+}
+function show(m,demo){
+ M=m;document.title=m.n+" | المنيو";$("#title").textContent=m.n||"المنيو";
+ $("#bar").hidden=false;
+ var w=MenuCore.normWa(m.w);if(w){var a=$("#wa");a.href="https://wa.me/"+w+"?text="+encodeURIComponent("أهلًا "+m.n+"، عندي استفسار عن المنيو.");a.hidden=false}
+ if(demo)$("#title").textContent=m.n+" (مثال تجريبي)";
+ render();$("#q").addEventListener("input",render);
+}
+var h=(location.hash.match(/^#m=([A-Za-z0-9_-]+)/)||[])[1];
+if(!h){show(SAMPLE,true)}
+else MenuCore.decode(h).then(function(m){show(m,false)}).catch(function(){$("#main").innerHTML='<div class="err">اللينك ده مش سليم أو ناقص. اطلب من المطعم لينك المنيو تاني.</div>'});
+})();
+</script>
+</body>
+</html>
